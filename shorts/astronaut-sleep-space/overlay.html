@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>How Astronauts Sleep in Space — HyperFrames Overlay</title>
+  <style>
+    :root {
+      --red-danger: #EF4444;
+      --yellow-callout: #FACC15;
+      --blue-tactics: #3B82F6;
+      --green-success: #22C55E;
+      --cyan-air: #38BDF8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Inter', 'Arial Black', sans-serif;
+      position: relative;
+      color: #FFFFFF;
+    }
+    #stage-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    #overlay-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* Subtle Persistent ISS Orbit Telemetry Pill */
+    #hud-pill {
+      position: absolute;
+      top: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      background: rgba(8, 14, 28, 0.72);
+      border: 2px solid rgba(148, 197, 255, 0.35);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    .hud-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan-air);
+      box-shadow: 0 0 12px var(--cyan-air);
+    }
+    /* Upper-middle Beat Callout Zone (never obscures face or lower captions) */
+    #callout-container {
+      position: absolute;
+      top: 230px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+    .callout-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 38px;
+      border-radius: 18px;
+      background: rgba(10, 14, 24, 0.80);
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-yellow { border-color: var(--yellow-callout); color: var(--yellow-callout); box-shadow: 0 0 28px rgba(250, 204, 21, 0.40), 0 14px 36px rgba(0, 0, 0, 0.65); }
+    .badge-red { border-color: var(--red-danger); color: var(--red-danger); box-shadow: 0 0 34px rgba(239, 68, 68, 0.55), 0 14px 36px rgba(0, 0, 0, 0.65); }
+    .badge-blue { border-color: var(--blue-tactics); color: #93C5FD; box-shadow: 0 0 28px rgba(59, 130, 246, 0.45), 0 14px 36px rgba(0, 0, 0, 0.65); }
+    .badge-green { border-color: var(--green-success); color: var(--green-success); box-shadow: 0 0 28px rgba(34, 197, 94, 0.45), 0 14px 36px rgba(0, 0, 0, 0.65); }
+    .sub-pill {
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(10, 14, 24, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #F1F5F9;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    /* CO2 Buildup Bar */
+    .co2-meter {
+      width: 560px;
+      background: rgba(12, 16, 26, 0.85);
+      border: 3px solid rgba(239, 68, 68, 0.7);
+      border-radius: 16px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+    .co2-meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
+    .co2-track {
+      width: 100%;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .co2-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FACC15, #EF4444);
+    }
+    /* Lower-Third Centered Captions (2-4 words per pop, active word highlighted) */
+    #caption-box {
+      position: absolute;
+      bottom: 240px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      text-align: center;
+      font-size: 68px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.15;
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.92), 0 2px 4px rgba(0, 0, 0, 1);
+      z-index: 10;
+    }
+    .cap-word {
+      display: inline-block;
+      margin: 0 8px;
+      transition: none;
+    }
+    .cap-word.active {
+      color: var(--yellow-callout);
+      transform: scale(1.08);
+      text-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 6px 14px rgba(0, 0, 0, 0.95);
+    }
+    /* Color-Coded Callout Utilities (from hyperframes_base.html) */
+    .signal-red { color: var(--red-danger); filter: drop-shadow(0 0 18px var(--red-danger)); }
+    .signal-yellow { color: var(--yellow-callout); filter: drop-shadow(0 0 18px var(--yellow-callout)); }
+    .signal-blue { color: var(--blue-tactics); filter: drop-shadow(0 0 18px var(--blue-tactics)); }
+    .signal-green { color: var(--green-success); filter: drop-shadow(0 0 18px var(--green-success)); }
+  </style>
+</head>
+<body>
+  <!-- Rendered Blender/Three.js video goes here -->
+  <video id="stage-bg" src="scenes/combined_3d.mp4" muted playsinline></video>
+
+  <!-- Custom SVG brackets, target rings, stat banners, and diegetic HUD -->
+  <div id="overlay-layer">
+    <div id="hud-pill">
+      <span class="hud-dot" id="hud-dot"></span>
+      <span>ISS ORBIT • 408 KM • 0.00 G</span>
+    </div>
+    <div id="callout-container"></div>
+  </div>
+
+  <!-- Word-locked subtitles driven by captions.json -->
+  <div id="caption-box"></div>
+
+  <script>
+    const DEFAULT_BEAT_TIMINGS = [
+      { id: "scene_01_floating_drift", start: 0.0, end: 8.5, duration: 8.5 },
+      { id: "scene_02_wall_straps", start: 8.5, end: 17.0, duration: 8.5 },
+      { id: "scene_03_floating_arms", start: 17.0, end: 25.5, duration: 8.5 },
+      { id: "scene_04_co2_bubble", start: 25.5, end: 34.0, duration: 8.5 },
+      { id: "scene_05_ventilation_fan", start: 34.0, end: 40.5, duration: 6.5 }
+    ];
+
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function easeOutCubic(x) {
+      const t = clamp01(x);
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOut(x) {
+      const t = clamp01(x);
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function findBeatIndex(timeSec, beats) {
+      for (let i = 0; i < beats.length; i++) {
+        if (timeSec >= beats[i].start && timeSec < beats[i].end) {
+          return i;
+        }
+      }
+      if (beats.length > 0 && timeSec >= beats[beats.length - 1].end) {
+        return beats.length - 1;
+      }
+      return 0;
+    }
+
+    function renderBeatCallout(beatIdx, pct, timeSec) {
+      const fadeIn = easeOutCubic(pct / 0.12);
+      const fadeOut = easeOutCubic((1 - pct) / 0.08);
+      const opacity = Math.min(fadeIn, fadeOut);
+      const scale = 0.90 + 0.10 * fadeIn;
+      const pulse = 0.5 + 0.5 * Math.sin(timeSec * 8.0);
+
+      let html = "";
+      if (beatIdx === 0) {
+        const isImpact = pct >= 0.70 && pct <= 0.94;
+        if (isImpact) {
+          html = `
+            <div class="callout-badge badge-red" style="box-shadow: 0 0 ${28 + 20 * pulse}px rgba(239,68,68,${0.55 + 0.35 * pulse}), 0 14px 36px rgba(0,0,0,0.7);">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+              </svg>
+              <span>IMPACT DETECTED</span>
+            </div>
+            <div class="sub-pill" style="border-color:#EF4444;color:#FECACA;">UNSECURED COLLISION</div>
+          `;
+        } else {
+          html = `
+            <div class="callout-badge badge-yellow">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2.6">
+                <path d="M3 8V5a2 2 0 012-2h3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M21 16v3a2 2 0 01-2 2h-3"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>0G DRIFT</span>
+            </div>
+            <div class="sub-pill">UNSECURED SLEEP RISK</div>
+          `;
+        }
+      } else if (beatIdx === 1) {
+        const rollProg = easeInOut((pct - 0.35) / 0.65);
+        const angle = (rollProg * 180).toFixed(1);
+        html = `
+          <div class="callout-badge badge-blue">
+            <span>WALL-MOUNTED SLEEP POD</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:20px;background:rgba(10,16,32,0.78);border:2px solid rgba(59,130,246,0.65);border-radius:999px;padding:10px 28px;">
+            <svg width="54" height="54" viewBox="0 0 54 54" style="transform: rotate(${angle}deg);">
+              <circle cx="27" cy="27" r="22" fill="none" stroke="#60A5FA" stroke-width="3" stroke-dasharray="6 4"/>
+              <path d="M27 10 L35 28 L27 24 L19 28 Z" fill="#FACC15"/>
+              <path d="M27 44 L33 32 L27 35 L21 32 Z" fill="#3B82F6"/>
+            </svg>
+            <span style="font-size:30px;font-weight:900;letter-spacing:2px;color:#E0F2FE;">NO UP IN ORBIT • ${Math.round(rollProg * 180)}°</span>
+          </div>
+        `;
+      } else if (beatIdx === 2) {
+        const arcProg = clamp01((pct - 0.18) / 0.45);
+        const dashOffset = (120 * (1 - arcProg)).toFixed(1);
+        html = `
+          <div class="callout-badge badge-yellow">
+            <span>NEUTRAL BODY POSTURE</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;background:rgba(12,16,28,0.80);border:2px solid rgba(250,204,21,0.55);border-radius:999px;padding:10px 28px;">
+            <svg width="64" height="44" viewBox="0 0 64 44">
+              <path d="M10 38 Q32 4 56 12" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round" stroke-dasharray="120" stroke-dashoffset="${dashOffset}"/>
+              <circle cx="10" cy="38" r="4" fill="#94A3B8"/>
+              <circle cx="56" cy="12" r="5" fill="#FACC15"/>
+            </svg>
+            <span style="font-size:28px;font-weight:900;letter-spacing:2px;color:#FEF08A;">0G ARM LIFT</span>
+          </div>
+        `;
+      } else if (beatIdx === 3) {
+        const co2Pct = Math.round(6 + easeOutCubic(pct / 0.85) * 94);
+        const co2Label = co2Pct > 70 ? "CRITICAL" : (co2Pct > 40 ? "RISING" : "TRAPPED");
+        const co2Val = (0.04 + (co2Pct / 100) * 3.96).toFixed(2);
+        html = `
+          <div class="callout-badge badge-red" style="box-shadow: 0 0 ${26 + 22 * pulse}px rgba(239,68,68,${0.48 + 0.36 * pulse}), 0 14px 36px rgba(0,0,0,0.7);">
+            <span>CO&#8322; POCKET</span>
+          </div>
+          <div class="co2-meter">
+            <div class="co2-meter-top">
+              <span style="color:#FCA5A5;">CO&#8322; LEVEL: ${co2Val}%</span>
+              <span style="color:#EF4444;">${co2Label}</span>
+            </div>
+            <div class="co2-track">
+              <div class="co2-fill" style="width:${co2Pct}%;"></div>
+            </div>
+          </div>
+          <div class="sub-pill" style="border-color:rgba(239,68,68,0.65);color:#FECACA;">NO CONVECTION IN 0G</div>
+        `;
+      } else {
+        const shift = ((timeSec * 140) % 28).toFixed(1);
+        html = `
+          <div class="callout-badge badge-green">
+            <span>VENTILATION FAN: ACTIVE</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;background:rgba(8,24,18,0.82);border:2px solid rgba(34,197,94,0.65);border-radius:999px;padding:12px 30px;">
+            <svg width="96" height="36" viewBox="0 0 96 36" style="overflow:hidden;">
+              <g transform="translate(${shift}, 0)" stroke="#38BDF8" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M-20 8 L-8 18 L-20 28"/>
+                <path d="M8 8 L20 18 L8 28"/>
+                <path d="M36 8 L48 18 L36 28"/>
+                <path d="M64 8 L76 18 L64 28"/>
+              </g>
+            </svg>
+            <span style="font-size:28px;font-weight:900;letter-spacing:2px;color:#BBF7D0;">O&#8322; FLOWING</span>
+          </div>
+        `;
+      }
+
+      return { html, opacity, scale };
+    }
+
+    // Sync captions.json chunks (2-4 words) + beat callouts to timeSec
+    window.renderFrameAt = function(timeSec, captionChunks, beatTimings) {
+      const box = document.getElementById("caption-box");
+      const container = document.getElementById("callout-container");
+      const hudDot = document.getElementById("hud-dot");
+
+      const chunks = Array.isArray(captionChunks) ? captionChunks : [];
+      const beats = Array.isArray(beatTimings) && beatTimings.length > 0 ? beatTimings : DEFAULT_BEAT_TIMINGS;
+
+      // Pulsing telemetry dot
+      if (hudDot) {
+        const p = 0.55 + 0.45 * Math.sin(timeSec * 5.0);
+        hudDot.style.opacity = p.toFixed(2);
+      }
+
+      // Active caption chunk with highlighted current word
+      const active = chunks.find(c => timeSec >= c.start && timeSec <= c.end);
+      if (active) {
+        if (Array.isArray(active.words) && active.words.length > 0) {
+          box.innerHTML = active.words.map(w => {
+            const isWordActive = timeSec >= w.start && timeSec <= w.end;
+            return `<span class="cap-word${isWordActive ? " active" : ""}">${escapeHtml(w.word)}</span>`;
+          }).join(" ");
+        } else {
+          box.textContent = active.text || "";
+        }
+      } else {
+        box.innerHTML = "";
+      }
+
+      // Beat-driven SVG/HTML callout
+      const beatIdx = findBeatIndex(timeSec, beats);
+      const beat = beats[beatIdx];
+      const dur = Math.max(0.1, beat.duration || (beat.end - beat.start));
+      const pct = clamp01((timeSec - beat.start) / dur);
+      const { html, opacity, scale } = renderBeatCallout(beatIdx, pct, timeSec);
+
+      container.innerHTML = html;
+      container.style.opacity = opacity.toFixed(3);
+      container.style.transform = `translateX(-50%) scale(${scale.toFixed(3)})`;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+{
+  "topic_slug": "astronaut-sleep-space",
+  "title": "How Astronauts Sleep in Space",
+  "target_duration_sec": 40.5,
+  "fps": 30,
+  "resolution": [1080, 1920],
+  "voice": "en-US-AndrewNeural",
+  "audio": {
+    "music_query": "ambient space documentary suspense synth",
+    "sfx": [
+      {
+        "beat_index": 0,
+        "query": "metallic thud space station impact",
+        "offset_pct": 0.72,
+        "volume_db": -10
+      },
+      {
+        "beat_index": 1,
+        "query": "seatbelt buckle click snap",
+        "offset_pct": 0.22,
+        "volume_db": -12
+      },
+      {
+        "beat_index": 2,
+        "query": "eerie zero gravity whoosh synth",
+        "offset_pct": 0.30,
+        "volume_db": -13
+      },
+      {
+        "beat_index": 3,
+        "query": "low ominous heartbeat tension pulse",
+        "offset_pct": 0.42,
+        "volume_db": -12
+      },
+      {
+        "beat_index": 4,
+        "query": "small ventilation fan air whoosh",
+        "offset_pct": 0.12,
+        "volume_db": -11
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "id": "scene_01_floating_drift",
+      "act": "Hook",
+      "script": "scenes/scene_01_floating_drift.py",
+      "tool": "blender",
+      "duration_sec": 8.5,
+      "start_phrase": "if",
+      "narration": "If you fell asleep loose in space, you'd drift straight into fragile equipment. Without gravity, even breathing slowly pushes your body across the cabin.",
+      "callout": {
+        "title": "0G DRIFT",
+        "subtitle": "UNSECURED IMPACT RISK",
+        "color": "yellow",
+        "impact_pct": 0.72
+      }
+    },
+    {
+      "id": "scene_02_wall_straps",
+      "act": "Setup",
+      "script": "scenes/scene_02_wall_straps.py",
+      "tool": "blender",
+      "duration_sec": 8.5,
+      "start_phrase": "so astronauts",
+      "narration": "So astronauts zip into a sleeping bag strapped tightly to the cabin wall. They can sleep vertically or upside down, because space has no up.",
+      "callout": {
+        "title": "WALL TETHER",
+        "subtitle": "NO UP IN ORBIT",
+        "color": "blue"
+      }
+    },
+    {
+      "id": "scene_03_floating_arms",
+      "act": "Twist",
+      "script": "scenes/scene_03_floating_arms.py",
+      "tool": "blender",
+      "duration_sec": 8.5,
+      "start_phrase": "once they",
+      "narration": "Once they relax, something eerie happens. Without gravity pulling down, their arms float right up in front of their face, unless they tuck them inside.",
+      "callout": {
+        "title": "NEUTRAL POSTURE",
+        "subtitle": "ZERO-G ARM LIFT",
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "scene_04_co2_bubble",
+      "act": "Climax",
+      "script": "scenes/scene_04_co2_bubble.py",
+      "tool": "blender",
+      "duration_sec": 8.5,
+      "start_phrase": "even scarier",
+      "narration": "Even scarier, warm exhaled air doesn't rise in zero gravity. Without airflow, a silent, deadly pocket of carbon dioxide builds right around their head.",
+      "callout": {
+        "title": "CO2 POCKET",
+        "subtitle": "NO CONVECTION IN 0G",
+        "color": "red"
+      }
+    },
+    {
+      "id": "scene_05_ventilation_fan",
+      "act": "Resolution",
+      "script": "scenes/scene_05_ventilation_fan.py",
+      "tool": "blender",
+      "duration_sec": 6.5,
+      "start_phrase": "that's why",
+      "narration": "That's why a small ventilation fan runs nonstop beside them, blowing that CO2 away and keeping fresh oxygen flowing.",
+      "callout": {
+        "title": "VENTILATION FAN",
+        "subtitle": "FRESH O2 AIRFLOW",
+        "color": "green"
+      }
+    }
+  ]
+}
