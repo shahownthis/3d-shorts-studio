@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <style>
+    :root {
+      --red-danger: #EF4444;
+      --yellow-callout: #FACC15;
+      --blue-tactics: #3B82F6;
+      --green-success: #22C55E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: transparent;
+      font-family: 'Inter', 'Arial Black', sans-serif;
+      position: relative;
+    }
+    #stage-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    #overlay-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    /* Lower-Third Centered Captions (2–4 words per pop) */
+    #caption-box {
+      position: absolute;
+      bottom: 240px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      text-align: center;
+      font-size: 68px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.15;
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 1);
+      z-index: 10;
+    }
+    /* Color-Coded Callout Utilities */
+    .signal-red { color: var(--red-danger); filter: drop-shadow(0 0 18px var(--red-danger)); }
+    .signal-yellow { color: var(--yellow-callout); filter: drop-shadow(0 0 18px var(--yellow-callout)); }
+    .signal-blue { color: var(--blue-tactics); filter: drop-shadow(0 0 18px var(--blue-tactics)); }
+    .signal-green { color: var(--green-success); filter: drop-shadow(0 0 18px var(--green-success)); }
+
+    .stat-banner {
+      position: absolute;
+      top: 320px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 86px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-align: center;
+      text-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <!-- Rendered Blender/Three.js video goes here -->
+  <video id="stage-bg" src="scenes/combined_3d.mp4" muted playsinline></video>
+
+  <!-- Custom SVG brackets, target rings, stat banners, or diegetic text -->
+  <div id="overlay-layer"></div>
+
+  <!-- Word-locked subtitles driven by captions.json -->
+  <div id="caption-box"></div>
+
+  <script>
+    // Sync captions.json chunks (2-4 words) to currentTime
+    window.renderFrameAt = function(timeSec, captionChunks) {
+      const box = document.getElementById("caption-box");
+      const active = captionChunks.find(c => timeSec >= c.start && timeSec <= c.end);
+      box.textContent = active ? active.text : "";
+    };
+  </script>
+</body>
+</html>
